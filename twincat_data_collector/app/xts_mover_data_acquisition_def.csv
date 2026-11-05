@@ -1,6 +1,8 @@
 enable,ams_id,ads_port,tc_datatype,twincat_symbol,storage_group_name,time_series_name,chunk_size,cycle_time,max_delay
 0,15.15.15.15.1.1,351,PLCTYPE_LREAL,Mover Axis {mover_num}.Mover Controller {mover_num}.MoverControllerScopeVariable.ActHwPos,root.xts.movers.mover{mover_num},ActHwPos,5000,0,1000
-1,15.15.15.15.1.1,351,PLCTYPE_LREAL,Mover Axis {mover_num}.Mover Controller {mover_num}.MoverControllerScopeVariable.ActPos,root.xts.movers.mover{mover_num},ActPos,10000,0,1000
+1,10.1.177.22.1.1,351,PLCTYPE_LREAL,Mover Axis {mover_num}.Mover Controller {mover_num}.MoverControllerScopeVariable.ActPos,root.xts.movers.mover{mover_num},ActPos,10000,0,1000
+1,10.1.177.22.1.1,351,PLCTYPE_LREAL,Mover Axis {mover_num}.Mover Controller {mover_num}.MoverControllerScopeVariable.ActHwPos,root.xts.movers.mover{mover_num},ActHwPos,10000,0,1000
+1,10.1.177.22.1.1,27906,PLCTYPE_LREAL,Term 111 (EL5101).ENC Status compact.Counter value,root.xts.movers.mover12,ExternalEncoderValue,10000,0,1000
 0,15.15.15.15.1.1,351,PLCTYPE_LREAL,Mover Axis {mover_num}.Mover Controller {mover_num}.MoverControllerScopeVariable.ActPosError,root.xts.movers.mover{mover_num},ActPosError,5000,0,1000
 0,15.15.15.15.1.1,351,PLCTYPE_LREAL,Mover Axis {mover_num}.Mover Controller {mover_num}.MoverControllerScopeVariable.ActVelo,root.xts.movers.mover{mover_num},ActVelo,5000,0,1000
 0,15.15.15.15.1.1,351,PLCTYPE_LREAL,Mover Axis {mover_num}.Mover Controller {mover_num}.MoverControllerScopeVariable.ActVeloError,root.xts.movers.mover{mover_num},ActVeloError,5000,0,1000
