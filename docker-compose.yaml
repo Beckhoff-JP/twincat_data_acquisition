@@ -9,12 +9,20 @@ networks:
 
 services:
   mosquitto:
+    profiles: 
+      - mqtt
     image: eclipse-mosquitto:latest
     container_name: mosquitto
     hostname: mosquitto
     ports:
       - "1883:1883"
     restart: unless-stopped
+    healthcheck:
+      test: ["CMD-SHELL", "mosquitto_sub -h localhost -p 1883 -t '$$SYS/broker/version' -C 1 -W 5 >/dev/null 2>&1"]
+      start_period: 5s
+      interval: 10s
+      timeout: 5s
+      retries: 3
     volumes:
       - ./simple-mosquitto.conf:/mosquitto/config/mosquitto.conf:ro
     networks:
@@ -44,6 +52,7 @@ services:
       - dn_data_region_consensus_port=10760
       - dn_seed_config_node=iotdb:10710
       - enable_rest_service=true
+      - rest_query_default_row_size_limit=100000
     privileged: true
     healthcheck:
         test: ["CMD", "curl", "-f", "http://iotdb:18080/ping"]
@@ -52,7 +61,6 @@ services:
         retries: 20
     volumes:
         - iotdb:/iotdb
-        - ./twincat_data_collector/TwinCAT/StaticRoutes.xml:/etc/TwinCAT/3.1/Target/StaticRoutes.xml
     networks:
       container-network:
         ipv4_address: 192.168.20.3
@@ -60,22 +68,35 @@ services:
   data_acquisition:
     image: data_acquisition:latest
     container_name: data_acquisition
+    build:
+      context: .
+      dockerfile: twincat_data_collector/Dockerfile
+      args:
+        EXTRA_PACKAGES: "tc31-xar-um"
+      secrets:
+        - apt
     restart: unless-stopped
     hostname: data_acquisition
     depends_on:
+      mosquitto:
+        condition: service_healthy
+        required: false
       iotdb:
         condition: service_healthy
     privileged: true
     environment:
-      - ROUTER_ADDRESS=localhost
       - TARGET_AMSID=15.15.15.15.1.1
-      - MY_AMSID=192.168.20.20.1.1
       - IOTDB_HOST=iotdb
-      - PCI_DEVICES=NONE
+      # 1. AMS Net ID of this container
+      - AMS_NET_ID=15.15.15.20.1.1
+      # Mosquitto broker IP address or service name (use IPv4 if DNS resolution fails in ADS router)
+      - MQTT_BROKER=192.168.3.1
+      - MQTT_PORT=1883
+      - MQTT_TOPIC=AdsOverMqtt
+      - MQTT_ROUTE_NAME=MQTT_Route
     volumes:
       - data_acquisition:/app
       - /dev/hugepages:/dev/hugepages:rw
-      - ./twincat_data_collector/TwinCAT:/etc/TwinCAT/3.1/Target/Routes
     networks:
       container-network:
         ipv4_address: 192.168.20.4
@@ -92,6 +113,10 @@ services:
     environment:
       - GF_PLUGINS_PREINSTALL=apache-iotdb-datasource@@https://grafana.com/api/plugins/apache-iotdb-datasource/versions/1.0.1/download
       - GF_SECURITY_ALLOW_EMBEDDING=true
+      - GF_DATABASE_ROW_LIMIT=5000000
+      - GF_DATAPROXY_TIMEOUT=120
+      - GF_DATAPROXY_DIAL_TIMEOUT=120
+      - GF_AUTH_ANONYMOUS_ENABLED=true
     volumes:
       - grafana-storage:/var/lib/grafana
     networks:
@@ -103,3 +128,7 @@ volumes:
   data_acquisition: {}
   iotdb: {}
   grafana-storage: {}
+
+secrets:
+  apt:
+    file: ./apt-config/bhf.conf

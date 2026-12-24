@@ -4,19 +4,18 @@
   "metadata": {
     "name": "ad8prk4",
     "namespace": "default",
-    "uid": "85b27823-9cd1-46b7-a8db-a48831708239",
-    "resourceVersion": "1782427839084005",
-    "generation": 31,
-    "creationTimestamp": "2026-06-10T01:09:46Z",
+    "uid": "ccf802d1-fce2-4e6b-baa4-bba81b2e2dd7",
+    "resourceVersion": "1794541069934982",
+    "generation": 40,
+    "creationTimestamp": "2026-10-27T05:11:44Z",
     "labels": {
-      "grafana.app/deprecatedInternalID": "1866701362163712"
+      "grafana.app/deprecatedInternalID": "2759912531980288"
     },
     "annotations": {
-      "grafana.app/createdBy": "user:afoo17vuszpj4e",
-      "grafana.app/folder": "",
-      "grafana.app/saved-from-ui": "Grafana v13.0.2 (3fcdbc5a6e)",
-      "grafana.app/updatedBy": "user:afoo17vuszpj4e",
-      "grafana.app/updatedTimestamp": "2026-06-25T22:50:39Z"
+      "grafana.app/createdBy": "user:cg2gmdctm251cc",
+      "grafana.app/saved-from-ui": "Grafana v13.2.4 (0e79aef9d9)",
+      "grafana.app/updatedBy": "user:cg2gmdctm251cc",
+      "grafana.app/updatedTimestamp": "2026-11-13T03:37:49Z"
     }
   },
   "spec": {
@@ -63,14 +62,14 @@
                       "group": "apache-iotdb-datasource",
                       "version": "v0",
                       "datasource": {
-                        "name": "bfq3w6wqrnf9cf"
+                        "name": "dg2gmfumrmt4wd"
                       },
                       "spec": {
                         "aggregateFun": "",
                         "condition": "",
-                        "control": "FILL (PREVIOUS)",
+                        "control": "",
                         "expression": [
-                          "axis1.ActPos, axis1.ActVelo, axis1.SetAcc"
+                          "ActPos, SetPos, ActVelo,SetVelo, ActAcc, SetAcc, ActTorque"
                         ],
                         "fillClauses": "",
                         "isDropDownList": false,
@@ -96,7 +95,7 @@
                         ],
                         "paths": [],
                         "prefixPath": [
-                          "root.demo1"
+                          "root.demo1.axis1"
                         ],
                         "sqlType": "SQL: Full Customized"
                       }
@@ -106,14 +105,25 @@
                   }
                 }
               ],
-              "transformations": [],
+              "transformations": [
+                {
+                  "kind": "Transformation",
+                  "group": "renameByRegex",
+                  "spec": {
+                    "options": {
+                      "regex": "root.demo1.axis1.(.*)",
+                      "renamePattern": "$1"
+                    }
+                  }
+                }
+              ],
               "queryOptions": {}
             }
           },
           "vizConfig": {
             "kind": "VizConfig",
             "group": "timeseries",
-            "version": "13.0.2",
+            "version": "13.2.4",
             "spec": {
               "options": {
                 "annotations": {
@@ -135,20 +145,25 @@
               "fieldConfig": {
                 "defaults": {
                   "thresholds": {
-                    "mode": "absolute",
+                    "mode": "percentage",
                     "steps": [
                       {
                         "value": 0,
                         "color": "green"
                       },
                       {
-                        "value": 80,
+                        "value": 40,
+                        "color": "#EAB839"
+                      },
+                      {
+                        "value": 60,
                         "color": "red"
                       }
                     ]
                   },
                   "color": {
-                    "mode": "palette-classic"
+                    "mode": "continuous-GrYlRd",
+                    "seriesBy": "last"
                   },
                   "custom": {
                     "axisBorderShow": false,
@@ -159,8 +174,8 @@
                     "barAlignment": 0,
                     "barWidthFactor": 0.6,
                     "drawStyle": "line",
-                    "fillOpacity": 0,
-                    "gradientMode": "none",
+                    "fillOpacity": 17,
+                    "gradientMode": "scheme",
                     "hideFrom": {
                       "legend": false,
                       "tooltip": false,
@@ -168,8 +183,11 @@
                     },
                     "insertNulls": false,
                     "lineInterpolation": "linear",
-                    "lineWidth": 1,
-                    "pointSize": 5,
+                    "lineStyle": {
+                      "fill": "solid"
+                    },
+                    "lineWidth": 2,
+                    "pointSize": 3,
                     "scaleDistribution": {
                       "type": "linear"
                     },
@@ -187,41 +205,27 @@
                 },
                 "overrides": [
                   {
+                    "__systemRef": "hideSeriesFrom",
                     "matcher": {
-                      "id": "byName",
-                      "scope": "series",
-                      "options": "root.demo1.axis1.ActPos"
-                    },
-                    "properties": [
-                      {
-                        "id": "displayName",
-                        "value": "位置"
+                      "id": "byNames",
+                      "options": {
+                        "mode": "exclude",
+                        "names": [
+                          "SetVelo",
+                          "ActVelo"
+                        ],
+                        "prefix": "All except:",
+                        "readOnly": true
                       }
-                    ]
-                  },
-                  {
-                    "matcher": {
-                      "id": "byName",
-                      "scope": "series",
-                      "options": "root.demo1.axis1.ActVelo"
                     },
                     "properties": [
                       {
-                        "id": "displayName",
-                        "value": "速度"
-                      }
-                    ]
-                  },
-                  {
-                    "matcher": {
-                      "id": "byName",
-                      "scope": "series",
-                      "options": "root.demo1.axis1.SetAcc"
-                    },
-                    "properties": [
-                      {
-                        "id": "displayName",
-                        "value": "加速度"
+                        "id": "custom.hideFrom",
+                        "value": {
+                          "legend": false,
+                          "tooltip": true,
+                          "viz": true
+                        }
                       }
                     ]
                   }
@@ -250,7 +254,7 @@
                       "group": "apache-iotdb-datasource",
                       "version": "v0",
                       "datasource": {
-                        "name": "bfq3w6wqrnf9cf"
+                        "name": "dg2gmfumrmt4wd"
                       },
                       "spec": {
                         "condition": "new_state='process' OR old_state='process'",
@@ -276,10 +280,10 @@
           "vizConfig": {
             "kind": "VizConfig",
             "group": "state-timeline",
-            "version": "13.0.2",
+            "version": "13.2.4",
             "spec": {
               "options": {
-                "alignValue": "left",
+                "alignValue": "center",
                 "annotations": {
                   "clustering": -1,
                   "multiLane": false
@@ -290,7 +294,7 @@
                   "showLegend": true
                 },
                 "mergeValues": true,
-                "rowHeight": 0.9,
+                "rowHeight": 0.95,
                 "showValue": "auto",
                 "tooltip": {
                   "hideZeros": false,
@@ -319,14 +323,14 @@
                   "custom": {
                     "axisPlacement": "auto",
                     "axisWidth": 40,
-                    "fillOpacity": 0,
+                    "fillOpacity": 1,
                     "hideFrom": {
                       "legend": false,
                       "tooltip": false,
                       "viz": false
                     },
                     "insertNulls": false,
-                    "lineWidth": 1,
+                    "lineWidth": 3,
                     "spanNulls": true
                   }
                 },
@@ -360,7 +364,8 @@
                 ]
               }
             }
-          }
+          },
+          "transparent": true
         }
       },
       "panel-3": {
@@ -382,11 +387,11 @@
                       "group": "apache-iotdb-datasource",
                       "version": "v0",
                       "datasource": {
-                        "name": "bfq3w6wqrnf9cf"
+                        "name": "dg2gmfumrmt4wd"
                       },
                       "spec": {
                         "expression": [
-                          "PosDiff"
+                          "PosDiff, SetAcc/1000.0, ActVelo / 1000.0, ActTorque/10.0"
                         ],
                         "prefixPath": [
                           "root.demo1.axis1"
@@ -399,14 +404,25 @@
                   }
                 }
               ],
-              "transformations": [],
+              "transformations": [
+                {
+                  "kind": "Transformation",
+                  "group": "renameByRegex",
+                  "spec": {
+                    "options": {
+                      "regex": "root.demo1.axis1.(.*)",
+                      "renamePattern": "$1"
+                    }
+                  }
+                }
+              ],
               "queryOptions": {}
             }
           },
           "vizConfig": {
             "kind": "VizConfig",
             "group": "timeseries",
-            "version": "13.0.2",
+            "version": "13.2.4",
             "spec": {
               "options": {
                 "annotations": {
@@ -428,20 +444,25 @@
               "fieldConfig": {
                 "defaults": {
                   "thresholds": {
-                    "mode": "absolute",
+                    "mode": "percentage",
                     "steps": [
                       {
                         "value": 0,
                         "color": "green"
                       },
                       {
-                        "value": 80,
+                        "value": 40,
+                        "color": "#EAB839"
+                      },
+                      {
+                        "value": 60,
                         "color": "red"
                       }
                     ]
                   },
                   "color": {
-                    "mode": "palette-classic"
+                    "mode": "palette-classic",
+                    "seriesBy": "last"
                   },
                   "custom": {
                     "axisBorderShow": false,
@@ -452,8 +473,8 @@
                     "barAlignment": 0,
                     "barWidthFactor": 0.6,
                     "drawStyle": "line",
-                    "fillOpacity": 0,
-                    "gradientMode": "none",
+                    "fillOpacity": 27,
+                    "gradientMode": "opacity",
                     "hideFrom": {
                       "legend": false,
                       "tooltip": false,
@@ -461,6 +482,9 @@
                     },
                     "insertNulls": false,
                     "lineInterpolation": "linear",
+                    "lineStyle": {
+                      "fill": "solid"
+                    },
                     "lineWidth": 1,
                     "pointSize": 5,
                     "scaleDistribution": {
@@ -476,6 +500,299 @@
                     "thresholdsStyle": {
                       "mode": "off"
                     }
+                  }
+                },
+                "overrides": [
+                  {
+                    "__systemRef": "hideSeriesFrom",
+                    "matcher": {
+                      "id": "byNames",
+                      "options": {
+                        "mode": "exclude",
+                        "names": [
+                          "PosDiff",
+                          "ActTorque / 10.0"
+                        ],
+                        "prefix": "All except:",
+                        "readOnly": true
+                      }
+                    },
+                    "properties": [
+                      {
+                        "id": "custom.hideFrom",
+                        "value": {
+                          "legend": false,
+                          "tooltip": true,
+                          "viz": true
+                        }
+                      }
+                    ]
+                  }
+                ]
+              }
+            }
+          }
+        }
+      },
+      "panel-5": {
+        "kind": "Panel",
+        "spec": {
+          "id": 5,
+          "title": "Event log",
+          "description": "ワーク番号毎の制御ログ",
+          "links": [],
+          "data": {
+            "kind": "QueryGroup",
+            "spec": {
+              "queries": [
+                {
+                  "kind": "PanelQuery",
+                  "spec": {
+                    "query": {
+                      "kind": "DataQuery",
+                      "group": "apache-iotdb-datasource",
+                      "version": "v0",
+                      "datasource": {
+                        "name": "dg2gmfumrmt4wd"
+                      },
+                      "spec": {
+                        "condition": "new_state=\"process\" OR old_state=\"process\"",
+                        "expression": [
+                          "*"
+                        ],
+                        "prefixPath": [
+                          "root.demo1.job"
+                        ],
+                        "sqlType": "SQL: Full Customized"
+                      }
+                    },
+                    "refId": "A",
+                    "hidden": false
+                  }
+                }
+              ],
+              "transformations": [],
+              "queryOptions": {}
+            }
+          },
+          "vizConfig": {
+            "kind": "VizConfig",
+            "group": "logs",
+            "version": "13.2.4",
+            "spec": {
+              "options": {
+                "allowDownload": false,
+                "dedupStrategy": "none",
+                "detailsMode": "sidebar",
+                "displayedFields": [
+                  "root.demo1.job.subject",
+                  "___LOG_LINE_BODY___"
+                ],
+                "enableInfiniteScrolling": true,
+                "enableLogDetails": true,
+                "fontSize": "small",
+                "prettifyLogMessage": true,
+                "showControls": true,
+                "showFieldSelector": true,
+                "showLevel": true,
+                "showTime": true,
+                "sortOrder": "Descending",
+                "syntaxHighlighting": true,
+                "timestampResolution": "ms",
+                "unwrappedColumns": false,
+                "wrapLogMessage": true
+              },
+              "fieldConfig": {
+                "defaults": {},
+                "overrides": [
+                  {
+                    "matcher": {
+                      "id": "byName",
+                      "scope": "series",
+                      "options": "time"
+                    },
+                    "properties": []
+                  }
+                ]
+              }
+            }
+          }
+        }
+      },
+      "panel-6": {
+        "kind": "Panel",
+        "spec": {
+          "id": 6,
+          "title": "実行中ジョブID",
+          "description": "現在実行中のジョブ",
+          "links": [],
+          "data": {
+            "kind": "QueryGroup",
+            "spec": {
+              "queries": [
+                {
+                  "kind": "PanelQuery",
+                  "spec": {
+                    "query": {
+                      "kind": "DataQuery",
+                      "group": "apache-iotdb-datasource",
+                      "version": "v0",
+                      "datasource": {
+                        "name": "dg2gmfumrmt4wd"
+                      },
+                      "spec": {
+                        "condition": "new_state=\"process\" OR old_state=\"process\"",
+                        "expression": [
+                          "job_namespace"
+                        ],
+                        "prefixPath": [
+                          "root.demo1.job"
+                        ],
+                        "sqlType": "SQL: Full Customized"
+                      }
+                    },
+                    "refId": "A",
+                    "hidden": false
+                  }
+                }
+              ],
+              "transformations": [],
+              "queryOptions": {}
+            }
+          },
+          "vizConfig": {
+            "kind": "VizConfig",
+            "group": "stat",
+            "version": "13.2.4",
+            "spec": {
+              "options": {
+                "colorMode": "value",
+                "graphMode": "area",
+                "justifyMode": "auto",
+                "orientation": "auto",
+                "percentChangeColorMode": "standard",
+                "reduceOptions": {
+                  "calcs": [
+                    "lastNotNull"
+                  ],
+                  "fields": "/^root\\.demo1\\.job\\.job_namespace$/",
+                  "values": false
+                },
+                "showPercentChange": false,
+                "text": {
+                  "valueSize": 70
+                },
+                "textMode": "auto",
+                "wideLayout": true
+              },
+              "fieldConfig": {
+                "defaults": {
+                  "thresholds": {
+                    "mode": "absolute",
+                    "steps": [
+                      {
+                        "value": 0,
+                        "color": "green"
+                      },
+                      {
+                        "value": 80,
+                        "color": "red"
+                      }
+                    ]
+                  },
+                  "color": {
+                    "mode": "thresholds"
+                  }
+                },
+                "overrides": []
+              }
+            }
+          }
+        }
+      },
+      "panel-7": {
+        "kind": "Panel",
+        "spec": {
+          "id": 7,
+          "title": "実行中ジョブ名",
+          "description": "現在実行中のジョブ",
+          "links": [],
+          "data": {
+            "kind": "QueryGroup",
+            "spec": {
+              "queries": [
+                {
+                  "kind": "PanelQuery",
+                  "spec": {
+                    "query": {
+                      "kind": "DataQuery",
+                      "group": "apache-iotdb-datasource",
+                      "version": "v0",
+                      "datasource": {
+                        "name": "dg2gmfumrmt4wd"
+                      },
+                      "spec": {
+                        "condition": "new_state=\"process\" OR old_state=\"process\"",
+                        "expression": [
+                          "subject"
+                        ],
+                        "prefixPath": [
+                          "root.demo1.job"
+                        ],
+                        "sqlType": "SQL: Full Customized"
+                      }
+                    },
+                    "refId": "A",
+                    "hidden": false
+                  }
+                }
+              ],
+              "transformations": [],
+              "queryOptions": {}
+            }
+          },
+          "vizConfig": {
+            "kind": "VizConfig",
+            "group": "stat",
+            "version": "13.2.4",
+            "spec": {
+              "options": {
+                "colorMode": "value",
+                "graphMode": "area",
+                "justifyMode": "auto",
+                "orientation": "auto",
+                "percentChangeColorMode": "standard",
+                "reduceOptions": {
+                  "calcs": [
+                    "lastNotNull"
+                  ],
+                  "fields": "/^root\\.demo1\\.job\\.subject$/",
+                  "values": false
+                },
+                "showPercentChange": false,
+                "text": {
+                  "valueSize": 60
+                },
+                "textMode": "auto",
+                "wideLayout": true
+              },
+              "fieldConfig": {
+                "defaults": {
+                  "thresholds": {
+                    "mode": "absolute",
+                    "steps": [
+                      {
+                        "value": 0,
+                        "color": "green"
+                      },
+                      {
+                        "value": 80,
+                        "color": "red"
+                      }
+                    ]
+                  },
+                  "color": {
+                    "mode": "thresholds"
                   }
                 },
                 "overrides": []
@@ -506,7 +823,7 @@
                         "x": 0,
                         "y": 0,
                         "width": 23,
-                        "height": 4,
+                        "height": 6,
                         "element": {
                           "kind": "ElementReference",
                           "name": "panel-2"
@@ -517,7 +834,7 @@
                       "kind": "GridLayoutItem",
                       "spec": {
                         "x": 0,
-                        "y": 4,
+                        "y": 6,
                         "width": 23,
                         "height": 9,
                         "element": {
@@ -530,12 +847,51 @@
                       "kind": "GridLayoutItem",
                       "spec": {
                         "x": 0,
-                        "y": 13,
+                        "y": 15,
                         "width": 23,
                         "height": 9,
                         "element": {
                           "kind": "ElementReference",
                           "name": "panel-3"
+                        }
+                      }
+                    },
+                    {
+                      "kind": "GridLayoutItem",
+                      "spec": {
+                        "x": 0,
+                        "y": 24,
+                        "width": 11,
+                        "height": 8,
+                        "element": {
+                          "kind": "ElementReference",
+                          "name": "panel-5"
+                        }
+                      }
+                    },
+                    {
+                      "kind": "GridLayoutItem",
+                      "spec": {
+                        "x": 11,
+                        "y": 24,
+                        "width": 5,
+                        "height": 8,
+                        "element": {
+                          "kind": "ElementReference",
+                          "name": "panel-6"
+                        }
+                      }
+                    },
+                    {
+                      "kind": "GridLayoutItem",
+                      "spec": {
+                        "x": 16,
+                        "y": 24,
+                        "width": 7,
+                        "height": 8,
+                        "element": {
+                          "kind": "ElementReference",
+                          "name": "panel-7"
                         }
                       }
                     }
@@ -553,8 +909,8 @@
     "tags": [],
     "timeSettings": {
       "timezone": "browser",
-      "from": "now-2m",
-      "to": "now",
+      "from": "now-7s",
+      "to": "now-3s",
       "autoRefresh": "auto",
       "autoRefreshIntervals": [
         "5s",
