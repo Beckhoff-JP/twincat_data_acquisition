@@ -27,14 +27,8 @@ docker-ce が動作する環境が必要です。クラウドやオンプレミ�
 ### 準備
 
 1. [Docker-ceをインストール](https://beckhoff-jp.github.io/TwinCATHowTo/linux/docker/install_docker.html)してください。
-2. 本システムを稼働させるコンピュータに GNU make をインストールしてください。debian系のパッケージマネージャを例に次のとおりコマンド発行してインストールします。
-
-    ``` bash
-    sudo apt install --yes make
-    ```
-
-3. Beckhokffのサイトにて、[MyBeckhoffのアカウントを作成](https://www.beckhoff.com/ja-jp/mybeckhoff-registrierung/index.aspx)してください。
-4. サンプルのIPCプロジェクトである[ジョブフレームワーク](https://github.com/Beckhoff-JP/PLC_JobManagementFramework)プロジェクトをIPC等に書き込んで動作できる状態にしておきます。
+2. Beckhokffのサイトにて、[MyBeckhoffのアカウントを作成](https://www.beckhoff.com/ja-jp/mybeckhoff-registrierung/index.aspx)してください。
+3. サンプルのIPCプロジェクトである[ジョブフレームワーク](https://github.com/Beckhoff-JP/PLC_JobManagementFramework)プロジェクトをIPC等に書き込んで動作できる状態にしておきます。
 
 > [!note]
 > EtherCATの実ネットワークであるEL7201やモータが接続されていない場合は、EtherCATを無効化させ、仮想軸をシミュレータモードにしてください。
@@ -75,11 +69,16 @@ docker-ce が動作する環境が必要です。クラウドやオンプレミ�
           condition: service_healthy
       privileged: true
       environment:
-        - ROUTER_ADDRESS=localhost
-        - TARGET_AMSID=15.15.15.15.1.1  <-- IPC側のIDをここに定義
-        - MY_AMSID=192.168.20.20.1.1  　<-- 自分のIDをここに定義
-        - IOTDB_HOST=iotdb
-        - PCI_DEVICES=NONE
+    environment:
+      - TARGET_AMSID=15.15.15.15.1.1      # 収集相手のIPCのAMS Net ID
+      - IOTDB_HOST=iotdb                  # IOTDBのホストアドレス。コンテナ間通信なので、services:iotdbのhostanameを指定
+      # 1. AMS Net ID of this container
+      - AMS_NET_ID=15.15.15.20.1.1        # 自分のAMS net IDを定義
+      # Mosquitto broker IP address or service name (use IPv4 if DNS resolution fails in ADS router)
+      - MQTT_BROKER=192.168.3.1           # ADS-over-MQTTのMQTTブローカのホストアドレスを指定。
+      - MQTT_PORT=1883                    # MQTT ブローカの TCP ポート
+      - MQTT_TOPIC=AdsOverMqtt            # サブスクライブするトピック名
+      - MQTT_ROUTE_NAME=MQTT_Route        # 自分のルート名
     ```
 
 ### Pythonコードの修正
@@ -165,23 +164,23 @@ ADSEventWatchTaskManager.task_run()
 
 ### Dockerイメージのビルド
 
-本リポジトリのディレクトリツリー内の次の場所で、`sudo make build-image` コマンドを入力します。
+次の手順で
 
-``` bash
-cd twincat_data_collector
-sudo make build-image
-```
+1. いったんコンテナを停止します。  
+    ```bash
+    sudo docker compose down
+    ```
 
-パスワードを入力すると、Docker buildが開始されます。ビルドにはインターネット接続が必要です。
+2. イメージビルドを行います  
+    ```bash
+    cd twincat_data_collector
+    sudo docker compose build --no-cache
+    ```
 
-> [!tip]
-> sudo make build-image コマンドで実行している中身は次のとおりです。これを簡素化するためにmakeコマンドを実行しています。
-> 
-> ``` bash
->  cd twincat_data_collector
-> sudo docker build --secret id=apt,src=./apt-config/bhf.conf --network host -t data_acquisition 。
->  ```
-
+3. dockerサービスを再起動します。  
+    ```bash
+    sudo systemctl restart docker
+    ```
 
 ### MQTTブローカへのアクセスポート1883を開放
 
@@ -222,10 +221,9 @@ sudo make build-image
     sudo systemctl restart nftables
     ```
 
-
 ### IPC側の設定
 
-IPC側の設定は極めて簡単です。次のファイルを作成し、次の場所に置きます。
+IPC側にADS-over-MQTTによるデータ公開設定を行います。
 
 
 * Windowsの場合（Buuild 4024 まで）
@@ -266,7 +264,7 @@ xsi:noNamespaceSchemaLocation="http://www.beckhoff.com/schemas/2015/12/TcConfig"
 
 ```
 
-## コンテナを起動
+## コンテナの起動
 
 > [!important]
 > 事前にIPCにジョブフレームワークプロジェクトをActive configurationを行ってRUNさせてください。
