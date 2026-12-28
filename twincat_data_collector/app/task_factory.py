@@ -129,7 +129,7 @@ class EventTaskFactory(IEventTaskFactory):
 
 class ADSEventWatchTaskManager:
     task_queue : asyncio.Queue = asyncio.Queue()
-    factory = EventTaskFactory()
+    factory : IEventTaskFactory = EventTaskFactory()
     tg : asyncio.TaskGroup
     
     @classmethod

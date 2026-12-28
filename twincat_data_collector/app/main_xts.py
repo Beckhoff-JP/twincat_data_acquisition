@@ -21,11 +21,12 @@ def read_def(file) -> list:
 mover_template = read_def('./xts_mover_data_acquisition_def.csv')
 motor_template = read_def('./xts_motor_data_acquisition_def.csv')
 
-watch_movers = range(1,13)
+watch_movers = range(12,13)
 watch_motors = range(1,33)
 
 try:
     xts_connector = AdsPortConnection(ams_net_id=ams_net_id,ads_port=350)
+    ecio_connector = AdsPortConnection(ams_net_id=ams_net_id,ads_port=27906)
     iotdb_session_manager = IoTDBClientSession(host=os.getenv('IOTDB_HOST', default='127.0.0.1'))
 
     def create_watcher(data: list, unit : int, macro: str):
@@ -68,9 +69,23 @@ try:
 
     for n_mover in watch_movers:
         create_watcher(mover_template,n_mover, 'mover_num')
+
+    ADSEventWatchTaskManager.create_event_task(
+            ads_port_connection=ecio_connector,
+            iotdb_session=iotdb_session_manager,
+            twincat_datatype=pyads.PLCTYPE_UINT,
+            twincat_symbol="Term 111 (EL5101).ENC Status compact.Counter value",
+            storage_group_name="root.xts.movers.mover12",
+            time_series_name="ExternalEncoderValue",
+            chunk_size=10000,
+            cycle_time=0,
+            max_delay=1000,
+            fixed_period=True
+        )        
+
     
-    for n_motor in watch_motors:
-        create_watcher(motor_template,n_motor, 'module_num')
+    #for n_motor in watch_motors:
+    #    create_watcher(motor_template,n_motor, 'module_num')
 
 
     
