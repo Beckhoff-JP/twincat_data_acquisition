@@ -1,6 +1,7 @@
 networks:
   container-network:
     name: container-network
+    external: true
     ipam:
       driver: default
       config:
@@ -55,7 +56,7 @@ services:
       - rest_query_default_row_size_limit=100000
     privileged: true
     healthcheck:
-        test: ["CMD", "curl", "-f", "http://iotdb:18080/ping"]
+        test: ["CMD-SHELL", "timeout 3 bash -c '</dev/tcp/127.0.0.1/18080' || exit 1"]
         interval: 10s
         timeout: 5s
         retries: 20
@@ -85,12 +86,12 @@ services:
         condition: service_healthy
     privileged: true
     environment:
-      - TARGET_AMSID=15.15.15.15.1.1
+      - TARGET_AMSID=15.15.15.26.1.1
       - IOTDB_HOST=iotdb
       # 1. AMS Net ID of this container
       - AMS_NET_ID=15.15.15.20.1.1
       # Mosquitto broker IP address or service name (use IPv4 if DNS resolution fails in ADS router)
-      - MQTT_BROKER=192.168.3.1
+      - MQTT_BROKER=192.168.3.46
       - MQTT_PORT=1883
       - MQTT_TOPIC=AdsOverMqtt
       - MQTT_ROUTE_NAME=MQTT_Route
