@@ -810,10 +810,10 @@ It costs 0.315s
 * 最大値(max)、最小値(min)
 * Q1（第1四分位数）からQ3（第3四分位数）の幅。ばらつきの範囲を表す（IQR：Interquartile Range）
 
-```{code} sql
+```sql
 select 
     MIN(time) as start_time,
-    CAST(MAX(time) AS BIGINT) - CAST(MIN(time) AS BIGINT) as time,
+    CAST(MAX(time) AS INT64) - CAST(MIN(time) AS INT64) as time,
     first(job_id) as job_id, 
     first(job_namespace) as job_namespace, 
     first(subject) as subject,
@@ -822,7 +822,7 @@ select
     APPROX_PERCENTILE(posdiff, 0.5)  AS median,
     APPROX_PERCENTILE(posdiff, 0.75) AS q3,
     max(posdiff) as max,
-    APPROX_PERCENTILE(posdiff, 0.75) - APPROX_PERCENTILE(posdiff, 0.25) as IQR
+    q3 - q1 as IQR
 from (
     select 
         axis1.time,
@@ -846,7 +846,7 @@ GROUP BY job_id
 
 この結果、次の通り出力されます。
 
-```
+```text
 +---------------------------+-------+----------------+-------------+-----------------------+--------------------+---------------------+----------------------+---------------------+----------------------+---------------------+
 |                 start_time|   time|          job_id|job_namespace|                subject|                 min|                   q1|                median|                   q3|                   max|                  IQR|
 +---------------------------+-------+----------------+-------------+-----------------------+--------------------+---------------------+----------------------+---------------------+----------------------+---------------------+
@@ -894,7 +894,6 @@ GROUP BY job_id
 Total line number = 40
 It costs 3.938s
 ```
-
 
 このように、記録したデータをテーブルモードで使えるようにすることで、SQLによる豊富な分析が行えるようになります。
 
